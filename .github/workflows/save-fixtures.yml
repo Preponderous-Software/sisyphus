@@ -38,7 +38,7 @@ jobs:
       FORMAT: ${{ matrix.format }}
       COMMIT: ${{ matrix.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -60,7 +60,7 @@ jobs:
           cd fixtures-out
           sha256sum ./*.save
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: save-fixtures-v${{ matrix.format }}
           path: fixtures-out/*.save
