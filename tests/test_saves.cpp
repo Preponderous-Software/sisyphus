@@ -4,7 +4,9 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
+#include <vector>
 
 #include "check.h"
 #include "save/save.h"
@@ -141,9 +143,16 @@ int main(int argc, char** argv) {
     CHECK(r.ok && r.fromPrevious);
     CHECK(fingerprint(loaded) == fingerprint(first));
     // A damaged save never replaces a good previous one.
+    const auto bytesAt = [](const std::string& path) {
+        std::ifstream in(path, std::ios::binary);
+        return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    };
+    const std::vector<uint8_t> damagedBytes = bytesAt(savePath(slot));
     CHECK(writeSave(slot, w, &why));
     r = loadSave(slot, loaded);
     CHECK(r.ok && !r.fromPrevious && fingerprint(loaded) == fingerprint(w));
+    // It is set aside as sisyphus.save.damaged, byte for byte, never deleted.
+    CHECK(bytesAt((fs::path(slot) / "sisyphus.save.damaged").string()) == damagedBytes);
     fs::remove_all(slot);
 
     // Saves in every format ever deployed still load, exactly: the fixtures were
