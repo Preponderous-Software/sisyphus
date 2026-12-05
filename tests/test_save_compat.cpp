@@ -65,8 +65,8 @@ struct Refusal {
     const char* why;
 };
 const Refusal kRefusals[] = {
-    {"empty", "not an Sisyphus save"},
-    {"magic", "not an Sisyphus save"},
+    {"empty", "not a Sisyphus save"},
+    {"magic", "not a Sisyphus save"},
     {"newer-version", "saved by a different version of Sisyphus (format 99)"},
     {"truncated", "the save is truncated or has extra bytes"},
     {"extra-byte", "the save is truncated or has extra bytes"},
