@@ -62,9 +62,35 @@ sisyphus_warnings(sisyphus_geometry)
 
 # Saves: the World as a checksummed file, written atomically, with the
 # previous save kept (Kindling's and Atman's format; see ARCHITECTURE.md).
-add_library(sisyphus_save STATIC src/save/save.cpp src/save/sha256.cpp)
+# The container lives in Strata (modules/blobsave) for every game that uses
+# it. Only that module is fetched here, so the rules and tests stay
+# engine-free; SISYPHUS_BLOBSAVE_REF is its own pin, apart from the engine's
+# SISYPHUS_STRATA_REF below, so moving one never moves the other. A local
+# checkout: -DFETCHCONTENT_SOURCE_DIR_STRATA_BLOBSAVE=<path>.
+include(FetchContent)
+set(SISYPHUS_BLOBSAVE_REF "af5f0c72385f21e245e98d5dbbf6f93e41a21912" CACHE STRING
+    "Strata commit for modules/blobsave, the save container (a full commit SHA)")
+if(CMAKE_VERSION VERSION_LESS 3.18)
+  # No SOURCE_SUBDIR before CMake 3.18: fetch the checkout, add just the module.
+  FetchContent_Declare(strata_blobsave
+    GIT_REPOSITORY https://github.com/Preponderous-Software/strata.git
+    GIT_TAG ${SISYPHUS_BLOBSAVE_REF})
+  FetchContent_GetProperties(strata_blobsave)
+  if(NOT strata_blobsave_POPULATED)
+    FetchContent_Populate(strata_blobsave)
+    add_subdirectory(${strata_blobsave_SOURCE_DIR}/modules/blobsave ${strata_blobsave_BINARY_DIR})
+  endif()
+else()
+  FetchContent_Declare(strata_blobsave
+    GIT_REPOSITORY https://github.com/Preponderous-Software/strata.git
+    GIT_TAG ${SISYPHUS_BLOBSAVE_REF}
+    SOURCE_SUBDIR modules/blobsave)
+  FetchContent_MakeAvailable(strata_blobsave)
+endif()
+
+add_library(sisyphus_save STATIC src/save/save.cpp)
 target_include_directories(sisyphus_save PUBLIC src)
-target_link_libraries(sisyphus_save PUBLIC sisyphus_sim)
+target_link_libraries(sisyphus_save PUBLIC sisyphus_sim strata::blobsave)
 sisyphus_warnings(sisyphus_save)
 
 # The sounds, worked out from the world and synthesized (no recordings). No
@@ -76,7 +102,7 @@ sisyphus_warnings(sisyphus_audio)
 
 if(SISYPHUS_BUILD_TESTS)
   enable_testing()
-  foreach(t hill math rules autopilot determinism geometry saves sha256 audio)
+  foreach(t hill math rules autopilot determinism geometry saves save_compat sha256 audio)
     add_executable(test_${t} tests/test_${t}.cpp)
     target_link_libraries(test_${t} PRIVATE sisyphus_sim sisyphus_geometry sisyphus_save sisyphus_audio)
     target_include_directories(test_${t} PRIVATE tests)
@@ -89,6 +115,7 @@ if(SISYPHUS_BUILD_TESTS)
   endforeach()
   # The saves test loads the committed fixtures (tests/fixtures).
   target_compile_definitions(test_saves PRIVATE SISYPHUS_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+  target_compile_definitions(test_save_compat PRIVATE SISYPHUS_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
 endif()
 
 # ---------------------------------------------------------------- the game on Strata
