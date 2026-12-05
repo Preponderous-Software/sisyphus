@@ -198,7 +198,7 @@ bool decodeSave(const std::vector<uint8_t>& bytes, World& out, std::string* erro
     const blobsave::Opened file = blobsave::open(kFormat, bytes);
     switch (file.status) {
         case blobsave::Status::Ok: break;
-        case blobsave::Status::NotThisFormat: return fail("not an Sisyphus save");
+        case blobsave::Status::NotThisFormat: return fail("not a Sisyphus save");
         case blobsave::Status::UnknownVersion:
             return fail("saved by a different version of Sisyphus (format " + std::to_string(file.version) + ")");
         case blobsave::Status::WrongLength: return fail("the save is truncated or has extra bytes");
