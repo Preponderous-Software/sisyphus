@@ -171,6 +171,9 @@ if(SISYPHUS_WEB)
     -lidbfs.js
     "-sEXPORTED_FUNCTIONS=_main,_sisyphus_look,_sisyphus_stick,_sisyphus_hold,_sisyphus_press,_sisyphus_captured,_sisyphus_help,_sisyphus_sound,_sisyphus_save,_sisyphus_restart,_sisyphus_resize,_sisyphus_status"
     -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,FS,IDBFS,addRunDependency,removeRunDependency
-    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
-  set_property(TARGET sisyphus-web APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
+    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    # The save flush (window.StrataIdbfs), vendored from Strata's web kit.
+    "--pre-js=${CMAKE_CURRENT_SOURCE_DIR}/web/strata-kit/strata-idbfs.js")
+  set_property(TARGET sisyphus-web APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    "${CMAKE_CURRENT_SOURCE_DIR}/web/strata-kit/strata-idbfs.js")
 endif()

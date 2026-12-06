@@ -1,0 +1,7 @@
+# Where each vendored Strata web file comes from; web/strata-kit/update.sh
+# fetches them, tools/check-strata-web.sh checks them.
+# <path from repo root>              <source: strata:<path> at PIN, or <owner>/<repo>@<sha>:<path>>
+web/strata-kit/LICENSE               strata:LICENSE
+# The IndexedDB save flush (window.StrataIdbfs), built into the glue with --pre-js;
+# pinned on its own so web/strata-kit/PIN keeps following the engine pin.
+web/strata-kit/strata-idbfs.js       Preponderous-Software/strata@0015a6305fc893db1c46058428629a98212d2716:web/kit/strata-idbfs.js
