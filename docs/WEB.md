@@ -32,6 +32,9 @@ Saves made in a browser stay in that browser on that device. They are never sent
 
 `web/smoke/smoke.cjs` runs the built page in headless Chromium (Playwright) twice, on a desktop profile and on an
 iPhone 13 profile. Each run pushes the boulder, patches a module, looks around, sits and stands, then saves and reloads.
+The harness around these steps (Chromium, `fail`, `open`, `status`, `until`, `colourCount`) is Strata's web
+kit `smoke/`, vendored in `web/strata-kit/smoke/` through `web/strata-kit/SOURCES`; `smoke.cjs` keeps only
+Sisyphus's own checks.
 
 ```sh
 cd web/smoke && npm ci && npx playwright install chromium && cd ../..
