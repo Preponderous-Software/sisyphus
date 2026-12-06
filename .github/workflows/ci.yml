@@ -18,7 +18,7 @@ jobs:
     name: Save compatibility
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the save code and its tests (no engine)
         run: |
           cmake -S . -B build -DSISYPHUS_WITH_STRATA=OFF -DSISYPHUS_WARNINGS_AS_ERRORS=ON
