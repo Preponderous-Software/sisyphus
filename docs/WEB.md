@@ -23,7 +23,7 @@ python3 -m http.server 8080 --directory web-site
 | Mouse look | the game takes the mouse | the page owns the pointer lock (click to play, Esc frees it) and calls `sisyphus_look` |
 | Touch | | a stick on the left half, look on the right half; **Patch**, **Retire** and **Refactor** are held (`sisyphus_hold`), **Sit**, **Camera** and **History** pressed (`sisyphus_press`), **Sound** toggled (`sisyphus_sound`) |
 | HUD | drawn on the canvas | on a page narrower than 760 CSS pixels, the page draws the HUD, the prompt and the words itself, from `sisyphus_status()` |
-| Saves | `~/.local/share/sisyphus/default` or `%APPDATA%\Sisyphus\default` | `/sisyphus-save/default` on IndexedDB (IDBFS), loaded before `main()`, flushed after every save and when the page is hidden |
+| Saves | `~/.local/share/sisyphus/default` or `%APPDATA%\Sisyphus\default` | `/sisyphus-save/default` on IndexedDB (IDBFS), loaded before `main()`, flushed after every save and when the page is hidden, by Strata's web kit save flush (`web/strata-kit/strata-idbfs/`, vendored through `web/strata-kit/SOURCES`) |
 | Quit | Esc twice | none |
 
 Saves made in a browser stay in that browser on that device. They are never sent anywhere.

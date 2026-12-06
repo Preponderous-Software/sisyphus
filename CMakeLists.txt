@@ -173,4 +173,13 @@ if(SISYPHUS_WEB)
     -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,FS,IDBFS,addRunDependency,removeRunDependency
     "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
   set_property(TARGET sisyphus-web APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
+  # The save flush (window.StrataIdbfs), vendored from Strata's web kit
+  # (web/strata-kit/SOURCES), built into the glue in its load order.
+  set(SISYPHUS_IDBFS_JS core.js adapters/emscripten-idbfs-sync.js adapters/dom-save-note.js
+    adapters/console-save-log.js service.js)
+  list(TRANSFORM SISYPHUS_IDBFS_JS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/web/strata-kit/strata-idbfs/")
+  foreach(js IN LISTS SISYPHUS_IDBFS_JS)
+    target_link_options(sisyphus-web PRIVATE "--pre-js=${js}")
+  endforeach()
+  set_property(TARGET sisyphus-web APPEND PROPERTY LINK_DEPENDS ${SISYPHUS_IDBFS_JS})
 endif()
