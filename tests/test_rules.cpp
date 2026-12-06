@@ -605,5 +605,73 @@ int main() {
         const int next = dependency(w, user);
         CHECK(next != used && next < user);
     }
+    // Where modules sit on the boulder: every slot has its own unit
+    // direction, and the first few are not all on one half of it.
+    {
+        float closest = -2;
+        for (int i = 0; i < kMaxModules; ++i) {
+            CHECK(std::fabs(length(moduleDirection(i)) - 1) < 1e-4f);
+            for (int j = 0; j < i; ++j) {
+                const float d = dot(moduleDirection(i), moduleDirection(j));
+                closest = d > closest ? d : closest;
+            }
+        }
+        CHECK(closest < 0.95f);
+        int up = 0, down = 0;
+        for (int i = 0; i < kStartModules; ++i) {
+            if (moduleDirection(i).y > 0) ++up;
+            else ++down;
+        }
+        CHECK(up > 0 && down > 0);
+    }
+    // Rolling and unrolling undo each other, keep lengths, and turn the top
+    // of the boulder towards -z as it rolls uphill.
+    {
+        World w = quiet();
+        const Vec3 v{0.3f, -0.5f, 0.8f};
+        CHECK(length(rolled(w, v) - v) < 1e-5f);  // not rolled yet
+        for (const float roll : {0.4f, 1.7f, -2.9f, 12.5f}) {
+            w.boulder.roll = roll;
+            CHECK(length(unrolled(w, rolled(w, v)) - v) < 1e-4f);
+            CHECK(length(rolled(w, unrolled(w, v)) - v) < 1e-4f);
+            CHECK(std::fabs(length(rolled(w, v)) - length(v)) < 1e-4f);
+            CHECK(rolled(w, v).x == v.x);  // it turns about x
+        }
+        w.boulder.roll = kPi / 2;
+        const Vec3 top = rolled(w, {0, 1, 0});
+        CHECK(top.z < -0.99f && std::fabs(top.y) < 1e-3f);
+    }
+    // Which module a point on the surface belongs to: the one whose
+    // direction it is, only ever an active one, and none when none is.
+    {
+        World w = quiet();
+        for (Module& m : w.modules) m.active = true;
+        for (int i = 0; i < kMaxModules; ++i) CHECK(moduleAt(w, moduleDirection(i)) == i);
+        w.modules[5].active = false;
+        const int instead = moduleAt(w, moduleDirection(5));
+        CHECK(instead != 5 && instead >= 0 && w.modules[static_cast<size_t>(instead)].active);
+        for (Module& m : w.modules) m.active = false;
+        CHECK(moduleAt(w, moduleDirection(0)) == -1);
+    }
+    // What is in sight: looking straight at a module from within reach finds
+    // it, even with the boulder rolled, and reports where the look hit; too
+    // far away, looking away or looking past the boulder finds nothing.
+    {
+        World w = quiet();
+        w.boulder.roll = 2.3f;
+        const Vec3 c = boulderCentre(w);
+        const float R = boulderRadius(w);
+        for (int i = 0; i < kMaxModules; ++i) {
+            if (!w.modules[static_cast<size_t>(i)].active) continue;
+            const Vec3 d = rolled(w, moduleDirection(i));
+            Vec3 hit{};
+            CHECK(moduleOnSight(w, c + d * (R + 1.0f), d * -1.0f, &hit) == i);
+            CHECK(length(hit - (c + d * R)) < 1e-3f);
+            CHECK(moduleOnSight(w, c + d * (R + kReach + 0.5f), d * -1.0f) == -1);  // out of reach
+            CHECK(moduleOnSight(w, c + d * (R + 1.0f), d) == -1);  // looking away
+        }
+        // Standing beside it, looking up the hill past its side.
+        CHECK(moduleOnSight(w, {c.x + R + 0.5f, c.y, c.z + 1.0f}, {0, 0, -1}) == -1);
+    }
     TEST_MAIN_END();
 }
