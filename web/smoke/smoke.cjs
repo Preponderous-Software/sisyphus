@@ -206,11 +206,13 @@ function colourCount(png) {
   // below is for this save's flush to IndexedDB.
   await page.evaluate(() => { document.getElementById('saveNote').textContent = ''; });
   await page.locator('#saveBtn').click();
+  // The click saves at once (the flush to IndexedDB follows): what was saved is
+  // what the game shows now, before the boulder has time to roll.
+  const saved = await status();
   await page.waitForFunction(() => /Saved in this browser/.test(document.getElementById('saveNote').textContent), null,
     { timeout: 20000 }).catch(() => {});
   const note = await page.locator('#saveNote').innerText();
   if (!/Saved in this browser/.test(note)) await fail('the save note did not confirm: ' + note);
-  const saved = await status();
   await open();
   const back = await status();
   console.log(`after a reload: boulder at ${back.boulder}, patched ${back.patched}; "${back.message}"`);
