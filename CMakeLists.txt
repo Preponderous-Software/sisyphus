@@ -68,7 +68,7 @@ sisyphus_warnings(sisyphus_geometry)
 # SISYPHUS_STRATA_REF below, so moving one never moves the other. A local
 # checkout: -DFETCHCONTENT_SOURCE_DIR_STRATA_BLOBSAVE=<path>.
 include(FetchContent)
-set(SISYPHUS_BLOBSAVE_REF "30ce8cec23d712ba647e3896d012a93935d5ba15" CACHE STRING
+set(SISYPHUS_BLOBSAVE_REF "68be7ff3a0cfa744d2cb798ff04f619566397c72" CACHE STRING
     "Strata commit for modules/blobsave, the save container (a full commit SHA)")
 if(CMAKE_VERSION VERSION_LESS 3.18)
   # No SOURCE_SUBDIR before CMake 3.18: fetch the checkout, add just the module.
@@ -125,7 +125,7 @@ endif()
 if(SISYPHUS_WITH_STRATA OR SISYPHUS_WEB)
   cmake_minimum_required(VERSION 3.24)
   include(FetchContent)
-  set(SISYPHUS_STRATA_REF "c2d7ee4c1102726c654c90d8361383d9ba3590b3" CACHE STRING "Strata git ref (a full commit SHA)")
+  set(SISYPHUS_STRATA_REF "68be7ff3a0cfa744d2cb798ff04f619566397c72" CACHE STRING "Strata git ref (a full commit SHA)")
   set(STRATA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(STRATA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
   set(STRATA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
