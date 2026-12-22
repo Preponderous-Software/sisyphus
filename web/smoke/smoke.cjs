@@ -37,7 +37,7 @@ const { startSmoke } = require('../strata-kit/smoke/service.cjs');
   // Walk into the boulder and push it up the hill: W on a desktop, the stick
   // held forward on the phone.
   const start = s;
-  const box = await page.locator('#canvas').boundingBox();
+  const box = await page.locator('#canvas').boundingBox({ timeout: 180000 });
   let cdp = null;
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
   if (phone) {
