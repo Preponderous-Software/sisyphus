@@ -19,14 +19,25 @@
 #include <memory>
 #include <string>
 
+#include <emscripten/em_js.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 
 #include "play/session.h"
+#include "sim/milestones.h"
 #include "play/view.h"
 #include "strata/strata.hpp"
 
 using namespace sisyphus;
+
+// Tells the arcade's page how far the player got (milestones.h). Nothing
+// listens anywhere else, and it never reaches into the game.
+EM_JS(void, arcadeReached, (const char* id), {
+    try {
+        window.dispatchEvent(new CustomEvent("arcade:reached", {detail: UTF8ToString(id)}));
+    } catch (e) {
+    }
+});
 
 namespace {
 
@@ -34,6 +45,7 @@ struct Game {
     std::unique_ptr<strata::Engine> engine;
     std::unique_ptr<play::Session> session;
     double last = 0;
+    Milestones milestones;
     std::string statusJson;
 };
 
@@ -46,6 +58,7 @@ void frame(void*) {
     while (g->engine->pollEvent(e)) g->session->handle(e);
     const double now = emscripten_get_now() / 1000.0;
     g->session->frame(now - g->last);
+    g->milestones.watch(milestonesReached(g->session->world()), [](const char* id) { arcadeReached(id); });
     g->last = now;
     g->engine->present();
 }
@@ -205,6 +218,7 @@ int main() {
     o.slot = kSlot;
     o.afterSave = [] { emscripten_run_script("if (Module.flushSaves) Module.flushSaves()"); };
     g->session = std::make_unique<play::Session>(*g->engine, o);
+    g->milestones.start(milestonesReached(g->session->world()));  // a loaded save's are old news
 
     g->last = emscripten_get_now() / 1000.0;
     emscripten_run_script("if (Module.onGameReady) Module.onGameReady()");
